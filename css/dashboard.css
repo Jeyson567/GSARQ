@@ -1,0 +1,55 @@
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  min-height: 128px;
+}
+.kpi-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.kpi-card strong {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 500;
+}
+.kpi-card small { color: var(--muted); }
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.chart-box { min-height: 320px; }
+.chart-box canvas { width: 100% !important; max-height: 280px; }
+
+.rank-list { display: grid; gap: 12px; }
+.rank-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.progress {
+  height: 6px;
+  background: var(--gray);
+  margin-top: 8px;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}

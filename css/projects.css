@@ -1,0 +1,52 @@
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.project-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+  cursor: pointer;
+}
+.project-card:hover { border-color: var(--gold); }
+.project-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.project-code {
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+}
+.project-meta { color: var(--muted); font-size: 0.9rem; display: grid; gap: 4px; }
+.finance-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.finance-row div { background: var(--gray); padding: 10px; }
+.finance-row span { display: block; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+.finance-row strong { font-size: 0.95rem; }
+
+.detail-hero {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.detail-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.detail-kpis article {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+}
+.detail-kpis span { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.detail-kpis strong { display: block; margin-top: 8px; font-size: 1.25rem; }

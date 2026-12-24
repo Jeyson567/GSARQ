@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GS ARQUITECTURA · Control de Proyectos y Gastos</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/projects.css">
+  <link rel="stylesheet" href="css/expenses.css">
+  <link rel="stylesheet" href="css/reports.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-lockup">
+        <img src="assets/logo.svg" alt="Logotipo GS Arquitectura" onerror="this.src='assets/icons/mark.svg'">
+        <div>
+          <strong>GS ARQUITECTURA</strong>
+          <span>Control interno</span>
+        </div>
+      </div>
+      <nav class="nav-list" aria-label="Módulos">
+        <a class="nav-link" href="#/inicio" data-route="inicio" aria-label="Inicio"><i data-lucide="layout-dashboard"></i><span>Inicio</span></a>
+        <a class="nav-link" href="#/proyectos" data-route="proyectos" aria-label="Proyectos"><i data-lucide="building-2"></i><span>Proyectos</span></a>
+        <a class="nav-link" href="#/gastos" data-route="gastos" aria-label="Gastos"><i data-lucide="receipt"></i><span>Gastos</span></a>
+        <a class="nav-link" href="#/reportes" data-route="reportes" aria-label="Reportes"><i data-lucide="file-text"></i><span>Reportes</span></a>
+        <a class="nav-link" href="#/perfil" data-route="perfil" aria-label="Mi perfil"><i data-lucide="user-round"></i><span>Mi perfil</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user" id="sidebar-user">—</div>
+        <div>Sesión persistente</div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div id="connection-banner" class="connection-banner">Sin conexión. Se mostrarán los datos disponibles en caché y las escrituras se sincronizarán al reconectar.</div>
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Inicio</h1>
+          <p id="page-subtitle">Resumen financiero de la empresa</p>
+        </div>
+        <div class="toolbar" id="page-actions"></div>
+      </header>
+      <main id="app-view" class="content"></main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/5.0.9/jspdf.plugin.autotable.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

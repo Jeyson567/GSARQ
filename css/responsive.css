@@ -1,0 +1,34 @@
+@media (max-width: 1180px) {
+  .kpi-grid, .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-grid, .detail-hero, .report-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed;
+    inset: auto 0 0 0;
+    height: auto;
+    z-index: 40;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    flex-direction: row;
+    align-items: center;
+  }
+  .sidebar .brand-lockup, .sidebar-footer, .nav-link span { display: none; }
+  .nav-list { display: flex; width: 100%; justify-content: space-around; }
+  .nav-link { padding: 10px; }
+  .content, .topbar { padding-left: 16px; padding-right: 16px; }
+  .content { padding-bottom: 96px; }
+  .connection-banner { margin-left: 16px; margin-right: 16px; }
+  .form-grid, .finance-row, .quick-expense, .detail-kpis { grid-template-columns: 1fr; }
+  .topbar { align-items: flex-start; flex-direction: column; }
+  .mobile-only { display: inline-flex; }
+}
+
+@media (max-width: 640px) {
+  .kpi-grid, .project-grid { grid-template-columns: 1fr; }
+  .login-card { padding: 28px 20px; }
+  .kpi-card strong { font-size: 1.7rem; }
+  .toast-root { left: 12px; right: 12px; }
+  .toast { min-width: 0; max-width: none; }
+}

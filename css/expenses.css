@@ -1,0 +1,13 @@
+.expense-amount { font-variant-numeric: tabular-nums; font-weight: 500; }
+.expense-voided { opacity: 0.62; text-decoration: line-through; }
+.quick-expense {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.receipt-preview {
+  margin-top: 8px;
+  max-height: 140px;
+  border: 1px solid var(--line);
+}

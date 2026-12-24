@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GS ARQUITECTURA · Acceso</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="brand-lockup">
+      <img src="assets/logo.svg" alt="Logotipo GS Arquitectura" onerror="this.src='assets/icons/mark.svg'">
+      <div>
+        <strong>GS ARQUITECTURA</strong>
+        <span>Control de proyectos y gastos</span>
+      </div>
+    </div>
+    <p class="login-copy">Sistema interno para el seguimiento de proyectos, presupuestos e inversión de la empresa.</p>
+
+    <section id="step-login" class="login-actions">
+      <button id="btn-login" class="btn btn-primary btn-block" type="button">INICIAR SESIÓN</button>
+    </section>
+
+    <section id="step-invite" class="login-actions hidden">
+      <div class="form-group">
+        <label for="invite-code">Código de invitación</label>
+        <input id="invite-code" name="invite" maxlength="14" placeholder="XXXX-XXXX-XXXX" autocomplete="off">
+        <small class="help-text">El acceso está limitado al equipo de GS Arquitectura. Solicite un código a un miembro autorizado.</small>
+      </div>
+      <button id="btn-invite" class="btn btn-primary btn-block" type="button">VALIDAR INVITACIÓN</button>
+    </section>
+
+    <section id="step-profile" class="login-actions hidden">
+      <div class="form-group">
+        <label for="profile-name">Nombre visible</label>
+        <input id="profile-name" name="nombre" maxlength="80" placeholder="Nombre del arquitecto">
+        <small class="help-text">Este nombre se mostrará en los movimientos. La identidad técnica se asocia al identificador de sesión.</small>
+      </div>
+      <button id="btn-profile" class="btn btn-primary btn-block" type="button">GUARDAR Y CONTINUAR</button>
+    </section>
+
+    <p id="login-status" class="login-status"></p>
+  </main>
+
+  <script src="https://unpkg.com/lucide@0.469.0"></script>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

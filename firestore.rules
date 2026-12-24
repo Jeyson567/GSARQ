@@ -1,0 +1,305 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function memberPath() {
+      return /databases/$(database)/documents/miembros/$(request.auth.uid);
+    }
+
+    function isMember() {
+      return signedIn()
+        && exists(memberPath())
+        && get(memberPath()).data.activo == true;
+    }
+
+    function isNonNegInt(value) {
+      return value is int && value >= 0;
+    }
+
+    function isPositiveInt(value) {
+      return value is int && value > 0;
+    }
+
+    function validStatus(value) {
+      return value in ['activo', 'pausado', 'finalizado'];
+    }
+
+    function validCategory(value) {
+      return value in [
+        'materiales', 'mano_obra', 'transporte', 'herramientas', 'maquinaria',
+        'alimentacion', 'honorarios', 'permisos', 'servicios', 'otros'
+      ];
+    }
+
+    function validPayment(value) {
+      return value in ['efectivo', 'transferencia', 'tarjeta', 'cheque', 'otro'];
+    }
+
+    function projectPath(projectId) {
+      return /databases/$(database)/documents/proyectos/$(projectId);
+    }
+
+    match /usuarios/{uid} {
+      allow read: if isMember() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 2
+        && request.resource.data.nombre.size() <= 80
+        && request.resource.data.keys().hasOnly(['uid', 'nombre', 'creadoEn', 'actualizadoEn']);
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() >= 2
+        && request.resource.data.nombre.size() <= 80
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'actualizadoEn']);
+      allow delete: if false;
+    }
+
+    match /miembros/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if isMember();
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.activo == true
+        && request.resource.data.invitacionCodigo is string
+        && invitationConsumed(request.resource.data.invitacionCodigo);
+      allow update, delete: if false;
+    }
+
+    match /invitaciones/{codigo} {
+      allow get: if signedIn();
+      allow list: if isMember() && resource.data.creadoPor == request.auth.uid;
+      allow create: if isMember()
+        && request.resource.data.codigo == codigo
+        && request.resource.data.usado == false
+        && request.resource.data.activo == true
+        && request.resource.data.creadoPor == request.auth.uid
+        && codigo.matches('^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$');
+      allow update: if signedIn()
+        && resource.data.usado == false
+        && resource.data.activo != false
+        && request.resource.data.usado == true
+        && request.resource.data.usadoPor == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usado', 'usadoPor', 'usadoEn'])
+        && getAfter(/databases/$(database)/documents/miembros/$(request.auth.uid)).data.uid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    match /configuracion/{docId} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && docId == 'general'
+        && request.resource.data.siguienteNumeroProyecto == 2
+        && request.resource.data.moneda == 'GTQ';
+      allow update: if isMember()
+        && docId == 'general'
+        && request.resource.data.siguienteNumeroProyecto == resource.data.siguienteNumeroProyecto + 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['siguienteNumeroProyecto', 'actualizadoEn']);
+      allow delete: if false;
+    }
+
+    match /proyectos/{projectId} {
+      allow read: if isMember();
+      allow create: if isMember() && validProjectCreate();
+      allow update: if isMember() && validProjectUpdate(projectId);
+      allow delete: if false;
+
+      match /gastos/{gastoId} {
+        allow read: if isMember();
+        allow create: if isMember() && validExpenseCreate(projectId);
+        allow update: if isMember() && validExpenseUpdate();
+        allow delete: if false;
+      }
+
+      match /historial/{eventoId} {
+        allow read: if isMember();
+        allow create: if isMember()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.proyectoId == projectId
+          && request.resource.data.tipo is string
+          && request.resource.data.nombreUsuario is string
+          && request.resource.data.creadoEn == request.time;
+        allow update, delete: if false;
+      }
+
+      match /historialPresupuesto/{movimientoId} {
+        allow read: if isMember();
+        allow create: if isMember()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.proyectoId == projectId
+          && isNonNegInt(request.resource.data.presupuestoAnteriorCentavos)
+          && isNonNegInt(request.resource.data.presupuestoNuevoCentavos)
+          && request.resource.data.diferenciaCentavos is int
+          && request.resource.data.motivo is string
+          && request.resource.data.motivo.size() >= 5
+          && request.resource.data.creadoEn == request.time
+          && getAfter(projectPath(projectId)).data.presupuestoActualCentavos == request.resource.data.presupuestoNuevoCentavos
+          && getAfter(projectPath(projectId)).data.ultimaOperacionId == movimientoId;
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function invitationConsumed(codigo) {
+      let invitation = getAfter(/databases/$(database)/documents/invitaciones/$(codigo));
+      return invitation.data.usado == true
+        && invitation.data.usadoPor == request.auth.uid;
+    }
+
+    function validProjectCreate() {
+      let data = request.resource.data;
+      return data.codigo is string
+        && data.codigo.matches('^GS-[0-9]{3,}$')
+        && data.nombre is string && data.nombre.size() >= 3
+        && data.cliente is string && data.cliente.size() > 0
+        && data.ubicacion is string && data.ubicacion.size() > 0
+        && data.arquitectoResponsable is string && data.arquitectoResponsable.size() > 0
+        && data.fechaInicio is string
+        && isNonNegInt(data.presupuestoInicialCentavos)
+        && data.presupuestoActualCentavos == data.presupuestoInicialCentavos
+        && data.totalInvertidoCentavos == 0
+        && data.cantidadGastosActivos == 0
+        && validStatus(data.estado)
+        && data.archivado == false
+        && data.creadoPorUid == request.auth.uid
+        && data.creadoPorNombre is string
+        && data.ultimaOperacionTipo == 'proyecto_alta';
+    }
+
+    function validProjectUpdate(projectId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      return after.codigo == before.codigo
+        && after.creadoPorUid == before.creadoPorUid
+        && after.presupuestoInicialCentavos == before.presupuestoInicialCentavos
+        && after.creadoEn == before.creadoEn
+        && isNonNegInt(after.presupuestoActualCentavos)
+        && isNonNegInt(after.totalInvertidoCentavos)
+        && validStatus(after.estado)
+        && (
+          metadataUpdate(before, after)
+          || archiveUpdate(before, after)
+          || budgetUpdate(projectId, before, after)
+          || expenseCreateUpdate(projectId, before, after)
+          || expenseEditUpdate(projectId, before, after)
+          || expenseVoidUpdate(projectId, before, after)
+        );
+    }
+
+    function metadataUpdate(before, after) {
+      return after.ultimaOperacionTipo == 'proyecto_edicion'
+        && after.totalInvertidoCentavos == before.totalInvertidoCentavos
+        && after.presupuestoActualCentavos == before.presupuestoActualCentavos
+        && after.cantidadGastosActivos == before.cantidadGastosActivos
+        && after.archivado == before.archivado;
+    }
+
+    function archiveUpdate(before, after) {
+      return after.ultimaOperacionTipo == 'proyecto_archivo'
+        && before.estado == 'finalizado'
+        && after.archivado == true
+        && after.totalInvertidoCentavos == before.totalInvertidoCentavos
+        && after.presupuestoActualCentavos == before.presupuestoActualCentavos;
+    }
+
+    function budgetUpdate(projectId, before, after) {
+      let movement = getAfter(/databases/$(database)/documents/proyectos/$(projectId)/historialPresupuesto/$(after.ultimaOperacionId));
+      return after.ultimaOperacionTipo == 'presupuesto'
+        && after.totalInvertidoCentavos == before.totalInvertidoCentavos
+        && after.archivado == before.archivado
+        && movement.data.presupuestoAnteriorCentavos == before.presupuestoActualCentavos
+        && movement.data.presupuestoNuevoCentavos == after.presupuestoActualCentavos
+        && movement.data.diferenciaCentavos == after.presupuestoActualCentavos - before.presupuestoActualCentavos;
+    }
+
+    function expenseCreateUpdate(projectId, before, after) {
+      let expense = getAfter(/databases/$(database)/documents/proyectos/$(projectId)/gastos/$(after.ultimaOperacionId));
+      return after.ultimaOperacionTipo == 'gasto_alta'
+        && before.archivado == false
+        && after.archivado == before.archivado
+        && after.presupuestoActualCentavos == before.presupuestoActualCentavos
+        && expense.data.estado == 'activo'
+        && expense.data.montoCentavos is int
+        && expense.data.montoCentavos > 0
+        && after.totalInvertidoCentavos == before.totalInvertidoCentavos + expense.data.montoCentavos
+        && after.cantidadGastosActivos == before.cantidadGastosActivos + 1;
+    }
+
+    function expenseEditUpdate(projectId, before, after) {
+      let previous = get(/databases/$(database)/documents/proyectos/$(projectId)/gastos/$(after.ultimaOperacionId));
+      let expense = getAfter(/databases/$(database)/documents/proyectos/$(projectId)/gastos/$(after.ultimaOperacionId));
+      return after.ultimaOperacionTipo == 'gasto_edicion'
+        && previous.data.estado == 'activo'
+        && expense.data.estado == 'activo'
+        && after.presupuestoActualCentavos == before.presupuestoActualCentavos
+        && after.cantidadGastosActivos == before.cantidadGastosActivos
+        && after.totalInvertidoCentavos == before.totalInvertidoCentavos + expense.data.montoCentavos - previous.data.montoCentavos;
+    }
+
+    function expenseVoidUpdate(projectId, before, after) {
+      let previous = get(/databases/$(database)/documents/proyectos/$(projectId)/gastos/$(after.ultimaOperacionId));
+      let expense = getAfter(/databases/$(database)/documents/proyectos/$(projectId)/gastos/$(after.ultimaOperacionId));
+      return after.ultimaOperacionTipo == 'gasto_anulacion'
+        && previous.data.estado == 'activo'
+        && expense.data.estado == 'anulado'
+        && after.presupuestoActualCentavos == before.presupuestoActualCentavos
+        && after.totalInvertidoCentavos == before.totalInvertidoCentavos - previous.data.montoCentavos
+        && after.cantidadGastosActivos == before.cantidadGastosActivos - 1;
+    }
+
+    function validExpenseCreate(projectId) {
+      let data = request.resource.data;
+      let project = get(projectPath(projectId));
+      return project.data.archivado == false
+        && data.proyectoId == projectId
+        && data.fecha is string
+        && validCategory(data.categoria)
+        && data.descripcion is string && data.descripcion.size() >= 3
+        && isPositiveInt(data.montoCentavos)
+        && validPayment(data.metodoPago)
+        && data.estado == 'activo'
+        && data.creadoPorUid == request.auth.uid
+        && data.creadoPorNombre is string
+        && data.version == 1;
+    }
+
+    function validExpenseUpdate() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return after.proyectoId == before.proyectoId
+        && after.creadoPorUid == before.creadoPorUid
+        && after.creadoPorNombre == before.creadoPorNombre
+        && after.creadoEn == before.creadoEn
+        && after.actualizadoPorUid == request.auth.uid
+        && (
+          (
+            before.estado == 'activo'
+            && after.estado == 'activo'
+            && isPositiveInt(after.montoCentavos)
+            && validCategory(after.categoria)
+            && validPayment(after.metodoPago)
+            && after.descripcion is string
+            && after.descripcion.size() >= 3
+          )
+          || (
+            before.estado == 'activo'
+            && after.estado == 'anulado'
+            && after.montoCentavos == before.montoCentavos
+            && after.anuladoPorUid == request.auth.uid
+            && after.motivoAnulacion is string
+            && after.motivoAnulacion.size() >= 5
+          )
+        );
+    }
+  }
+}
